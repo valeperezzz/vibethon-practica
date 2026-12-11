@@ -7,6 +7,7 @@ export default function Home() {
   const [respuesta, setRespuesta] = useState("");
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
+  const [copiado, setCopiado] = useState(false);
 
   const manejarEnvio = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -15,9 +16,9 @@ export default function Home() {
     setCargando(true);
     setError("");
     setRespuesta("");
+    setCopiado(false);
 
     try {
-      // Enviamos el texto al Backend mediante una petición POST
       const res = await fetch("/api/procesar", {
         method: "POST",
         headers: {
@@ -32,7 +33,6 @@ export default function Home() {
         throw new Error(data.error || "Error en la respuesta del servidor");
       }
 
-      // Mostramos lo que respondió el servidor
       setRespuesta(data.resultado);
     } catch (err) {
       setError(
@@ -43,14 +43,21 @@ export default function Home() {
     }
   };
 
+  const copiarRespuesta = async () => {
+    if (!respuesta) return;
+    await navigator.clipboard.writeText(respuesta);
+    setCopiado(true);
+    setTimeout(() => setCopiado(false), 2000);
+  };
+
   return (
     <main className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
       <div className="w-full max-w-xl bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-xl">
         <h1 className="text-2xl font-bold text-indigo-400 mb-2">
-          Mi App de Práctica — VibeThon
+          Asistente IA — VibeThon 2026
         </h1>
         <p className="text-slate-400 text-sm mb-6">
-          Día 2: Conectando la pantalla (Frontend) con el servidor (Backend).
+          Plantilla base conectada con Gemini API y base de datos Turso.
         </p>
 
         <form onSubmit={manejarEnvio} className="space-y-4">
@@ -67,7 +74,7 @@ export default function Home() {
             disabled={cargando}
             className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-800 disabled:cursor-not-allowed font-semibold py-3 px-4 rounded-xl transition cursor-pointer"
           >
-            {cargando ? "Enviando al servidor..." : "Procesar texto"}
+            {cargando ? "Procesando con IA..." : "Procesar texto"}
           </button>
         </form>
 
@@ -79,10 +86,19 @@ export default function Home() {
 
         {respuesta && (
           <div className="mt-6 p-4 rounded-xl bg-slate-800/70 border border-indigo-500/30 text-slate-200">
-            <p className="text-xs uppercase tracking-wider text-indigo-400 font-semibold mb-1">
-              Respuesta del Backend:
-            </p>
-            <p>{respuesta}</p>
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs uppercase tracking-wider text-indigo-400 font-semibold">
+                Respuesta de la IA:
+              </p>
+              <button
+                type="button"
+                onClick={copiarRespuesta}
+                className="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1 rounded-lg transition cursor-pointer"
+              >
+                {copiado ? "¡Copiado!" : "Copiar"}
+              </button>
+            </div>
+            <p className="whitespace-pre-line">{respuesta}</p>
           </div>
         )}
       </div>
